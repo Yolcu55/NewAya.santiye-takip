@@ -257,7 +257,7 @@ def sil(kayit_id):
 def santiye_list():
     with db() as con:
         rows = con.execute("""
-            SELECT s.*, GROUP_CONCAT(k.ad_soyad, ', ') AS personeller
+            SELECT s.*, STRING_AGG(k.ad_soyad, ', ') AS personeller
             FROM santiye s
             LEFT JOIN kullanici_santiye ks ON ks.santiye_id = s.id
             LEFT JOIN kullanici k ON k.id = ks.kullanici_id
@@ -692,6 +692,7 @@ def teshis():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
 
 
