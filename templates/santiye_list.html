@@ -1,0 +1,55 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>🏗️ Şantiyeler</h2>
+  <div class="actions" style="margin-bottom:16px">
+    <a class="btn green" href="{{ url_for('santiye_yeni') }}">+ Yeni Şantiye</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Şantiye Adı</th>
+          <th>Açıklama</th>
+          <th>Atanan Personel</th>
+          <th>Durum</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in rows %}
+      <tr>
+        <td><b>{{ s.ad }}</b></td>
+        <td>{{ s.aciklama or '-' }}</td>
+        <td>
+          {% if s.personeller %}
+            <span style="color: #1e293b; font-weight: 500;">{{ s.personeller }}</span>
+          {% else %}
+            <span class="muted" style="font-style: italic;">Henüz personel atanmadı</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if s.aktif %}
+            <span style="background:#d1fae5; color:#065f46; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:bold;">Aktif</span>
+          {% else %}
+            <span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:bold;">Pasif</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('santiye_personel', sid=s.id) }}" style="color:#10b981; font-weight:bold; text-decoration:none;">👥 Personel Ata</a>
+          <span style="color:#cbd5e1; margin: 0 4px;">|</span>
+          <a href="{{ url_for('santiye_duzenle', sid=s.id) }}" style="color:var(--primary); text-decoration:none;">Düzenle</a>
+          <span style="color:#cbd5e1; margin: 0 4px;">|</span>
+          <a href="{{ url_for('santiye_sil', sid=s.id) }}" style="color:var(--danger); text-decoration:none;" onclick="return confirm('Silinsin mi?')">Sil</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5" class="muted" style="text-align:center; padding:20px;">Henüz şantiye eklenmemiş.</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

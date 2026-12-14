@@ -1,0 +1,59 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="statrow">
+  <div class="stat">Listelenen Kayıt<b>{{ totals.kayit }}</b></div>
+  <div class="stat">Farklı Firma<b>{{ totals.firma }}</b></div>
+  <div class="stat">Erişilebilir Şantiye<b>{{ totals.santiye }}</b></div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>Filtrele</h2>
+  <form method="get" class="filters">
+    <div><label>Arama</label><input name="q" value="{{ q }}" placeholder="Firma, iş, personel, malzeme"></div>
+    <div><label>Şantiye</label>
+      <select name="santiye_id">
+        <option value="">Tümü</option>
+        {% for s in santiye_list %}
+        <option value="{{ s.id }}" {% if santiye_filter == s.id|string %}selected{% endif %}>{{ s.ad }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div><label>Başlangıç</label><input type="date" name="bas" value="{{ bas }}"></div>
+    <div><label>Bitiş</label><input type="date" name="son" value="{{ son }}"></div>
+    <div class="actions"><button>Filtrele</button><a class="btn gray" href="{{ url_for('index') }}">Temizle</a></div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Günlük Kayıtlar</h2>
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Tarih</th><th>Şantiye</th><th>Firma</th><th>Yapılan İş</th>
+        <th>Malzeme</th><th>Çalışanlar</th><th>Girişi Yapan</th><th>İşlem</th>
+      </tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.tarih }}</td>
+        <td>{{ r.santiye_ad }}</td>
+        <td><b>{{ r.firma }}</b></td>
+        <td>{{ r.yapilan_is }}</td>
+        <td>{{ r.malzemeler or '-' }}</td>
+        <td>{{ r.calisanlar or '-' }}</td>
+        <td><small>{{ r.kullanici_ad or '-' }}</small></td>
+        <td>
+          <a href="{{ url_for('duzenle', kayit_id=r.id) }}">Düzenle</a><br>
+          <a href="{{ url_for('sil', kayit_id=r.id) }}" onclick="return confirm('Silinsin mi?')">Sil</a>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Kayıt bulunamadı.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>{{ 'Kaydı Düzenle' if kayit else 'Yeni Günlük Kayıt' }}</h2>
+  <form method="post">
+    <div class="grid">
+      <div><label>Tarih *</label>
+        <input type="date" name="tarih" required value="{{ kayit.tarih if kayit else bugun }}"></div>
+      <div><label>Şantiye *</label>
+        <select name="santiye_id" required>
+          {% for s in santiye_list %}
+          <option value="{{ s.id }}" {% if kayit and kayit.santiye_id == s.id %}selected{% endif %}>{{ s.ad }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div><label>Firma *</label>
+        <input name="firma" required value="{{ kayit.firma if kayit else '' }}"></div>
+      <div><label>Yapılan İş *</label>
+        <textarea name="yapilan_is" required>{{ kayit.yapilan_is if kayit else '' }}</textarea></div>
+      <div><label>Malzeme</label>
+        <textarea name="malzemeler">{{ kayit.malzemeler if kayit else '' }}</textarea></div>
+      <div><label>Çalışanlar</label>
+        <textarea name="calisanlar">{{ kayit.calisanlar if kayit else '' }}</textarea></div>
+      <div style="grid-column:1/-1"><label>Açıklama</label>
+        <textarea name="aciklama">{{ kayit.aciklama if kayit else '' }}</textarea></div>
+    </div>
+    <div class="actions">
+      <button type="submit">Kaydet</button>
+      <a class="btn gray" href="{{ url_for('index') }}">Vazgeç</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

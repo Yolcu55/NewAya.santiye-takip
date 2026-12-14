@@ -1,0 +1,109 @@
+ŞANTİYE TAKİP SİSTEMİ SÜRÜM 2 - KURULUM
+=======================================
+
+YENİLİKLER
+- Kullanıcı girişi (şifreli, çok kullanıcılı)
+- Yönetici ve kullanıcı rolleri
+- Şantiye tanımlama ve kullanıcı-şantiye atama
+- İnternet üzerinden erişim (bulut sunucu)
+- Excel raporunda şantiye ve kullanıcı bilgileri
+- Sürüm 1 verilerini migrate.py ile taşıma
+
+YEREL TEST (KENDİ BİLGİSAYARINIZDA)
+-----------------------------------
+1) Klasöre girin, terminal açın.
+2) Sanal ortam oluşturup aktif edin:
+   py -m venv venv
+   .\venv\Scripts\Activate.ps1      # PowerShell
+   (Linux/Mac: source venv/bin/activate)
+3) Bağımlılıkları kurun:
+   pip install -r requirements.txt
+4) Ortam değişkenlerini ayarlayın:
+   copy .env.example .env           (Windows)
+   cp .env.example .env             (Linux/Mac)
+   .env içindeki SECRET_KEY'i değiştirin.
+5) Veritabanını oluşturun ve yönetici hesabı tanımlayın:
+   python init_db.py
+6) Uygulamayı başlatın:
+   python app.py
+7) Tarayıcıda: http://127.0.0.1:5000
+
+BULUT SUNUCU (VPS - Ubuntu örneği)
+----------------------------------
+Sunucu: Ubuntu 22.04, 1 GB RAM yeterlidir.
+SSL/HTTPS için bir alan adı önerilir.
+
+1) Sunucuya bağlanın:
+   ssh root@sunucu-ip
+
+2) Gerekli paketler:
+   apt update
+   apt install -y python3 python3-venv python3-pip nginx
+   apt install -y certbot python3-certbot-nginx
+
+3) Uygulama dizini:
+   mkdir -p /opt/santiye && cd /opt/santiye
+
+4) Sanal ortam ve paketler:
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install --upgrade pip
+   pip install -r requirements.txt
+
+5) .env oluşturun:
+   cp .env.example .env
+   nano .env   # SECRET_KEY değiştirin
+
+6) Veritabanı:
+   python init_db.py
+
+7) Gunicorn servisi: /etc/systemd/system/santiye.service
+   [Unit]
+   Description=Santiye Takip
+   After=network.target
+
+   [Service]
+   User=www-data
+   Group=www-data
+   WorkingDirectory=/opt/santiye
+   EnvironmentFile=/opt/santiye/.env
+   ExecStart=/opt/santiye/venv/bin/gunicorn -w 3 -b 127.0.0.1:8000 app:app
+   Restart=always
+
+   [Install]
+   WantedBy=multi-user.target
+
+   systemctl daemon-reload
+   systemctl enable santiye
+   systemctl start santiye
+
+8) Nginx: /etc/nginx/sites-available/santiye
+   server {
+       listen 80;
+       server_name santiye.alanadiniz.com;
+
+       client_max_body_size 10M;
+
+       location /static/ {
+           alias /opt/santiye/static/;
+       }
+
+       location / {
+           proxy_pass http://127.0.0.1:8000;
+           proxy_set_header Host $host;
+           proxy_set_header X-Real-IP $remote_addr;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+
+   ln -s /etc/nginx/sites-available/santiye /etc/nginx/sites-enabled/
+   rm /etc/nginx/sites-enabled/default
+   nginx -t && systemctl reload nginx
+
+9) HTTPS (Let's Encrypt):
+   certbot --nginx -d santiye.alanadiniz.com
+
+YEDEKLEME
+---------
+0 3 * * * cp /opt/santiye/santiye_v2.db /opt/santiye/yedek/santiye_$(date +\%F).db

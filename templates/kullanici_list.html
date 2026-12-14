@@ -1,0 +1,54 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>👥 Kullanıcılar</h2>
+  <div class="actions" style="margin-bottom:16px">
+    <a class="btn green" href="{{ url_for('kullanici_yeni') }}">+ Yeni Kullanıcı</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ad Soyad</th>
+          <th>Kullanıcı Adı</th>
+          <th>Rol</th>
+          <th>Şantiyeler</th>
+          <th>Durum</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for u in rows %}
+      <tr>
+        <td><b>{{ u.ad_soyad }}</b></td>
+        <td>{{ u.kullanici_adi }}</td>
+        <td>
+          {% if u.rol == 'yonetici' %}
+            <span style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:bold;">Yönetici</span>
+          {% else %}
+            <span style="background:#f1f5f9; color:#475569; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:bold;">Kullanıcı</span>
+          {% endif %}
+        </td>
+        <td>{{ u.santiyeler or '-' }}</td>
+        <td>
+          {% if u.aktif %}
+            <span style="color:#10b981; font-weight:bold;">Aktif</span>
+          {% else %}
+            <span style="color:#ef4444; font-weight:bold;">Pasif</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('kullanici_duzenle', uid=u.id) }}" style="color:var(--primary); font-weight:bold;">Düzenle</a> ·
+          <a href="{{ url_for('kullanici_sil', uid=u.id) }}" style="color:var(--danger);" onclick="return confirm('Silinsin mi?')">Sil</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" class="muted" style="text-align:center; padding:20px;">Henüz kayıtlı kullanıcı yok.</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

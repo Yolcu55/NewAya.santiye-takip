@@ -1,0 +1,40 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şantiye Takip Sistemi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🏗️ Şantiye Takip <span style="font-size: 12px; background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">v2</span></h1>
+    
+    {% if current_user.is_authenticated %}
+    <nav>
+      <a href="{{ url_for('index') }}">Genel Bakış</a>
+      <a href="{{ url_for('yeni') }}">Yeni Kayıt</a>
+      <a href="{{ url_for('rapor') }}">Excel</a>
+      {% if current_user.is_yonetici %}
+      <a href="{{ url_for('santiye_list') }}">Şantiyeler</a>
+      <a href="{{ url_for('kullanici_list') }}">Kullanıcılar</a>
+      {% endif %}
+      <a href="{{ url_for('profil') }}">Profil</a>
+      <a href="{{ url_for('logout') }}">Çıkış ({{ current_user.ad_soyad.split(' ')[0] }})</a>
+    </nav>
+    {% endif %}
+  </div>
+</header>
+
+<main>
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}
+      <div class="flash">{{ m }}</div>
+    {% endfor %}
+  {% endwith %}
+  
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

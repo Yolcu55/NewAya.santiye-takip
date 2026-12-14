@@ -1,0 +1,36 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:640px">
+  <h2>{{ 'Kullanıcı Düzenle' if kullanici else 'Yeni Kullanıcı' }}</h2>
+  
+  <form method="post" action="{{ url_for('kullanici_duzenle', uid=kullanici.id) if kullanici else url_for('kullanici_yeni') }}">
+    <div class="grid">
+      <div><label>Kullanıcı Adı *</label>
+        <input name="kullanici_adi" required {% if kullanici %}readonly{% endif %}
+               value="{{ kullanici.kullanici_adi if kullanici else '' }}"></div>
+      
+      <div><label>Ad Soyad *</label>
+        <input name="ad_soyad" required value="{{ kullanici.ad_soyad if kullanici else '' }}"></div>
+      
+      <div><label>Şifre {% if not kullanici %}*{% endif %}</label>
+        <input type="password" name="sifre" {% if not kullanici %}required{% endif %}
+               placeholder="{% if kullanici %}Değiştirmek istemiyorsanız boş bırakın{% else %}En az 6 karakter{% endif %}"></div>
+      
+      <div><label>Rol</label>
+        <select name="rol">
+          <option value="kullanici" {% if kullanici and kullanici.rol == 'kullanici' %}selected{% endif %}>Kullanıcı</option>
+          <option value="yonetici" {% if kullanici and kullanici.rol == 'yonetici' %}selected{% endif %}>Yönetici</option>
+        </select></div>
+      
+      {% if kullanici %}
+      <div><label><input type="checkbox" name="aktif" {% if kullanici.aktif %}checked{% endif %}> Aktif</label></div>
+      {% endif %}
+    </div>
+
+    <div class="actions" style="margin-top: 24px;">
+      <button type="submit">Kaydet</button>
+      <a class="btn gray" href="{{ url_for('kullanici_list') }}">Vazgeç</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

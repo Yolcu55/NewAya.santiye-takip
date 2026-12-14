@@ -1,0 +1,27 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:600px">
+  <h2>{{ 'Şantiye Düzenle' if santiye else 'Yeni Şantiye' }}</h2>
+  
+  <!-- DÜZELTİLEN KISIM: action eklendi -->
+  <form method="post" action="{{ url_for('santiye_duzenle', sid=santiye.id) if santiye else url_for('santiye_yeni') }}">
+    <div style="margin-bottom:16px">
+      <label>Şantiye Adı *</label>
+      <input name="ad" required value="{{ santiye.ad if santiye else '' }}" placeholder="Örn: Kuzey Şantiyesi">
+    </div>
+    <div style="margin-bottom:16px">
+      <label>Açıklama (İsteğe Bağlı)</label>
+      <textarea name="aciklama" placeholder="Şantiye hakkında kısa bir not...">{{ santiye.aciklama if santiye else '' }}</textarea>
+    </div>
+    {% if santiye %}
+    <div style="margin-bottom:16px">
+      <label><input type="checkbox" name="aktif" {% if santiye.aktif %}checked{% endif %}> Aktif</label>
+    </div>
+    {% endif %}
+    <div class="actions">
+      <button type="submit">Kaydet</button>
+      <a class="btn gray" href="{{ url_for('santiye_list') }}">Vazgeç</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:640px">
+  <h2>👷 {{ santiye.ad }} - Personel Atama</h2>
+  <p class="muted" style="margin-bottom: 20px;">Bu şantiyede çalışacak kişileri seçin. Sadece seçilen kişiler bu şantiyeye kayıt girebilir.</p>
+  
+  <form method="post">
+    <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+      {% for k in kullanicilar %}
+      <label style="font-weight:normal; display:flex; align-items:center; gap:10px; background:#f8fafc; padding:12px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
+        <input type="checkbox" name="kullanici_id" value="{{ k.id }}" style="width: auto; margin: 0;"
+               {% if k.id in secili %}checked{% endif %}> 
+        <div>
+            <b>{{ k.ad_soyad }}</b> 
+            <span style="color:#64748b; font-size:13px; margin-left:8px;">({{ 'Yönetici' if k.rol == 'yonetici' else 'Kullanıcı' }})</span>
+        </div>
+      </label>
+      {% endfor %}
+    </div>
+
+    <div class="actions" style="margin-top: 24px;">
+      <button type="submit">Atamaları Kaydet</button>
+      <a class="btn gray" href="{{ url_for('santiye_list') }}">Vazgeç</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
