@@ -661,9 +661,38 @@ def setup():
             return redirect(url_for("login"))
     return render_template("setup.html")
 
+
+@app.route("/teshis")
+def teshis():
+    import os
+    from werkzeug.security import generate_password_hash
+    url_var = "VAR" if os.environ.get("DATABASE_URL") else "YOK"
+    try:
+        with db() as con:
+            rows = con.execute("SELECT kullanici_adi, rol FROM kullanici").fetchall()
+            kullanicilar = [dict(r) for r in rows]
+            # Geçici olarak kullanıcı yoksa veya her durumda admin adında bir yönetici oluştur/sıfırla
+            con.execute("DELETE FROM kullanici WHERE kullanici_adi=?", ("admin",))
+            con.execute("INSERT INTO kullanici (kullanici_adi, ad_soyad, sifre_hash, rol) VALUES (?,?,?,?)",
+                        ("admin", "Yunus Uran", generate_password_hash("Yunus2026!"), "yonetici"))
+            con.commit()
+        return f"""
+        <h2>Teşhis Sonucu</h2>
+        <p><b>DATABASE_URL:</b> {url_var}</p>
+        <p><b>Önceki Kullanıcılar:</b> {kullanicilar}</p>
+        <hr>
+        <p style='color:green'><b>✅ Yönetici hazırlandı!</b></p>
+        <p>Kullanıcı Adı: <b>admin</b><br>Şifre: <b>Yunus2026!</b></p>
+        <p><a href='/login'>Giriş Sayfasına Git</a></p>
+        """
+    except Exception as e:
+        return f"<h2>HATA OLUŞTU</h2><p><b>DATABASE_URL:</b> {url_var}</p><p>{str(e)}</p>"
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
 
 
