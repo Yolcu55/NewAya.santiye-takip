@@ -585,30 +585,25 @@ def rapor():
 
 
 
-# --- GEÇİCİ İLK KURULUM SAYFASI ---
-@app.route("/setup", methods=["GET", "POST"])
-def setup():
+
+
+
+# --- ACİL ŞİFRE SIFIRLAMA ---
+@app.route("/acil-sifirla")
+def acil_sifirla():
     with db() as con:
-        sayi = con.execute("SELECT COUNT(*) FROM kullanici").fetchone()[0]
-        if sayi > 0:
-            flash("Kurulum zaten yapılmış. Giriş yapabilirsiniz.")
-            return redirect(url_for("login"))
-    
-    if request.method == "POST":
-        kadi = request.form.get("kullanici_adi", "").strip()
-        ad = request.form.get("ad_soyad", "").strip()
-        sifre = request.form.get("sifre", "")
-        if not kadi or not ad or len(sifre) < 6:
-            flash("Kullanıcı adı, ad soyad ve en az 6 karakterlik şifre zorunludur.")
+        # İlk yöneticiyi bul
+        admin = con.execute("SELECT * FROM kullanici WHERE rol='yonetici' ORDER BY id LIMIT 1").fetchone()
+        if admin:
+            con.execute("UPDATE kullanici SET sifre_hash=? WHERE id=?", (generate_password_hash("admin123"), admin["id"]))
+            con.commit()
+            return f"✅ Şifre sıfırlandı! Kullanıcı adı: <b>{admin['kullanici_adi']}</b> / Şifre: <b>admin123</b> <br><a href='/login'>Giriş Yap</a>"
         else:
-            with db() as con:
-                con.execute(
-                    "INSERT INTO kullanici (kullanici_adi, ad_soyad, sifre_hash, rol) VALUES (?,?,?,?)",
-                    (kadi, ad, generate_password_hash(sifre), "yonetici")
-                )
-            flash("Yönetici hesabı oluşturuldu! Şimdi giriş yapabilirsiniz.")
-            return redirect(url_for("login"))
-    return render_template("setup.html")
+            # Hiç yönetici yoksa yeni oluştur
+            con.execute("INSERT INTO kullanici (kullanici_adi, ad_soyad, sifre_hash, rol) VALUES (?,?,?,?)",
+                        ("admin", "Yönetici", generate_password_hash("admin123"), "yonetici"))
+            con.commit()
+            return "✅ Yeni yönetici oluşturuldu! Kullanıcı adı: <b>admin</b> / Şifre: <b>admin123</b> <br><a href='/login'>Giriş Yap</a>"
 
 init_db()
 @app.route("/profil", methods=["GET", "POST"])
@@ -643,5 +638,6 @@ def profil():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
 
