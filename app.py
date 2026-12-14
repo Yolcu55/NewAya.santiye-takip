@@ -584,6 +584,32 @@ def rapor():
     return render_template("rapor.html", santiyeler=santiyeler)
 
 
+
+# --- GEÇİCİ İLK KURULUM SAYFASI ---
+@app.route("/setup", methods=["GET", "POST"])
+def setup():
+    with db() as con:
+        sayi = con.execute("SELECT COUNT(*) FROM kullanici").fetchone()[0]
+        if sayi > 0:
+            flash("Kurulum zaten yapılmış. Giriş yapabilirsiniz.")
+            return redirect(url_for("login"))
+    
+    if request.method == "POST":
+        kadi = request.form.get("kullanici_adi", "").strip()
+        ad = request.form.get("ad_soyad", "").strip()
+        sifre = request.form.get("sifre", "")
+        if not kadi or not ad or len(sifre) < 6:
+            flash("Kullanıcı adı, ad soyad ve en az 6 karakterlik şifre zorunludur.")
+        else:
+            with db() as con:
+                con.execute(
+                    "INSERT INTO kullanici (kullanici_adi, ad_soyad, sifre_hash, rol) VALUES (?,?,?,?)",
+                    (kadi, ad, generate_password_hash(sifre), "yonetici")
+                )
+            flash("Yönetici hesabı oluşturuldu! Şimdi giriş yapabilirsiniz.")
+            return redirect(url_for("login"))
+    return render_template("setup.html")
+
 init_db()
 @app.route("/profil", methods=["GET", "POST"])
 @login_required
@@ -617,4 +643,5 @@ def profil():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
