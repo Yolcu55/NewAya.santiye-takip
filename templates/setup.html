@@ -3,8 +3,8 @@
 <div class="card" style="max-width:480px;margin:40px auto">
   <h2>🚀 İlk Kurulum</h2>
   <p class="muted" style="margin-bottom:20px;">Sistemde henüz kullanıcı yok. İlk yönetici hesabını oluşturun.</p>
-  <form method="post">
-    <div style="margin-bottom:12px"><label>Kullanıcı Adı *</label><input name="kullanici_adi" required></div>
+  <form method="post" action="{{ url_for('setup') }}">
+    <div style="margin-bottom:12px"><label>Kullanıcı Adı *</label><input name="kullanici_adi" required autofocus></div>
     <div style="margin-bottom:12px"><label>Ad Soyad *</label><input name="ad_soyad" required></div>
     <div style="margin-bottom:12px"><label>Şifre * (en az 6 karakter)</label><input type="password" name="sifre" required minlength="6"></div>
     <div class="actions"><button type="submit">Yönetici Oluştur</button></div>
