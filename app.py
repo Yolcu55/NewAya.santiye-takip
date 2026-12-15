@@ -380,7 +380,7 @@ def kullanici_list():
         return kullanici_yeni() 
     with db() as con:
         rows = con.execute("""
-            SELECT u.*, GROUP_CONCAT(s.ad, ', ') AS santiyeler
+            SELECT u.*, STRING_AGG(s.ad, ', ') AS santiyeler
             FROM kullanici u
             LEFT JOIN kullanici_santiye ks ON ks.kullanici_id = u.id
             LEFT JOIN santiye s ON s.id = ks.santiye_id
@@ -693,6 +693,7 @@ def teshis():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
 
 
