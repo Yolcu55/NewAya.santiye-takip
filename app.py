@@ -550,25 +550,59 @@ def rapor():
             rows = con.execute(sql, args).fetchall()
 
         wb = Workbook()
+
+        # --- Sayfa 1: Ana Rapor ---
         ws = wb.active
         ws.title = "Şantiye Raporu"
         headers = ["Kayıt No", "Tarih", "Şantiye", "Firma", "Yapılan İş",
-                   "Malzeme", "Çalışanlar", "Açıklama", "Girişi Yapan",
-                   "Oluşturma"]
+                   "Malzeme", "Miktar", "Birim", "Çalışanlar", "Açıklama",
+                   "Girişi Yapan", "Oluşturma"]
         ws.append(headers)
 
+        def malzemeleri_ayir(metin):
+            """ 'Çimento | 20 | Torba\nDemir | 500 | Kg' -> liste """
+            sonuc = []
+            if not metin:
+                return sonuc
+            for satir in metin.split("\n"):
+                satir = satir.strip()
+                if not satir:
+                    continue
+                parcalar = [p.strip() for p in satir.split(" | ")]
+                if len(parcalar) >= 3:
+                    sonuc.append((parcalar[0], parcalar[1], parcalar[2]))
+                elif len(parcalar) == 2:
+                    sonuc.append((parcalar[0], parcalar[1], ""))
+                else:
+                    sonuc.append((parcalar[0], "", ""))
+            return sonuc
+
         for r in rows:
-            ws.append([r["id"], r["tarih"], r["santiye_ad"], r["firma"],
-                       r["yapilan_is"], r["malzemeler"], r["calisanlar"],
-                       r["aciklama"], r["kullanici_ad"],
-                       r["olusturma_zamani"]])
+            malzemeler = malzemeleri_ayir(r["malzemeler"])
+            if malzemeler:
+                # Birden fazla malzeme varsa her biri ayrı satır olur
+                for m_ad, m_miktar, m_birim in malzemeler:
+                    ws.append([
+                        r["id"], r["tarih"], r["santiye_ad"], r["firma"],
+                        r["yapilan_is"], m_ad, m_miktar, m_birim,
+                        r["calisanlar"], r["aciklama"],
+                        r["kullanici_ad"], r["olusturma_zamani"]
+                    ])
+            else:
+                # Malzeme yoksa tek satır boş malzeme alanlarıyla
+                ws.append([
+                    r["id"], r["tarih"], r["santiye_ad"], r["firma"],
+                    r["yapilan_is"], "", "", "",
+                    r["calisanlar"], r["aciklama"],
+                    r["kullanici_ad"], r["olusturma_zamani"]
+                ])
 
         for cell in ws[1]:
             cell.font = Font(bold=True, color="FFFFFF")
             cell.fill = PatternFill("solid", fgColor="18324B")
             cell.alignment = Alignment(horizontal="center", vertical="center")
 
-        widths = [10, 12, 20, 22, 40, 30, 28, 30, 20, 20]
+        widths = [10, 12, 20, 22, 40, 22, 10, 10, 28, 30, 20, 20]
         for i, w in enumerate(widths, 1):
             ws.column_dimensions[get_column_letter(i)].width = w
 
@@ -578,6 +612,44 @@ def rapor():
 
         ws.freeze_panes = "A2"
         ws.auto_filter.ref = ws.dimensions
+
+        # --- Sayfa 2: Firma Özeti ---
+        ws2 = wb.create_sheet("Firma Özeti")
+        ws2.append(["Firma", "Kayıt Sayısı", "Toplam Gün"])
+        firma_ozet = {}
+        for r in rows:
+            f = r["firma"]
+            if f not in firma_ozet:
+                firma_ozet[f] = {"sayi": 0, "gunler": set()}
+            firma_ozet[f]["sayi"] += 1
+            firma_ozet[f]["gunler"].add(r["tarih"])
+        for f, data in sorted(firma_ozet.items()):
+            ws2.append([f, data["sayi"], len(data["gunler"])])
+        for cell in ws2[1]:
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill("solid", fgColor="18324B")
+        ws2.column_dimensions["A"].width = 30
+        ws2.column_dimensions["B"].width = 15
+        ws2.column_dimensions["C"].width = 15
+
+        # --- Sayfa 3: Şantiye Özeti ---
+        ws3 = wb.create_sheet("Şantiye Özeti")
+        ws3.append(["Şantiye", "Kayıt Sayısı", "Toplam Gün"])
+        santiye_ozet = {}
+        for r in rows:
+            s = r["santiye_ad"]
+            if s not in santiye_ozet:
+                santiye_ozet[s] = {"sayi": 0, "gunler": set()}
+            santiye_ozet[s]["sayi"] += 1
+            santiye_ozet[s]["gunler"].add(r["tarih"])
+        for s, data in sorted(santiye_ozet.items()):
+            ws3.append([s, data["sayi"], len(data["gunler"])])
+        for cell in ws3[1]:
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill("solid", fgColor="18324B")
+        ws3.column_dimensions["A"].width = 30
+        ws3.column_dimensions["B"].width = 15
+        ws3.column_dimensions["C"].width = 15
 
         out = io.BytesIO()
         wb.save(out)
@@ -708,6 +780,7 @@ def teshis():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
 
 
