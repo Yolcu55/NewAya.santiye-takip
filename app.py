@@ -691,6 +691,59 @@ def rapor():
         for col, w in zip("ABCDEFGH", [30, 14, 14, 14, 14, 16, 14, 14]):
             ws3.column_dimensions[col].width = w
 
+        
+        # --- Sayfa 4: Malzeme Raporu (Şantiye bazlı) ---
+        ws4 = wb.create_sheet("Malzeme Raporu")
+        ws4.append(["Şantiye", "Malzeme", "Toplam Miktar", "Birim", "Kullanım Sayısı", "İlk Kullanım", "Son Kullanım"])
+
+        malzeme_ozet = {}
+        for r in rows:
+            santiye_ad = r["santiye_ad"]
+            if not r["malzemeler"]:
+                continue
+            for satir in r["malzemeler"].split("\n"):
+                satir = satir.strip()
+                if not satir:
+                    continue
+                parcalar = [p.strip() for p in satir.split(" | ")]
+                if len(parcalar) >= 3:
+                    m_ad, m_miktar, m_birim = parcalar[0], parcalar[1], parcalar[2]
+                elif len(parcalar) == 2:
+                    m_ad, m_miktar, m_birim = parcalar[0], parcalar[1], ""
+                else:
+                    m_ad, m_miktar, m_birim = parcalar[0], "", ""
+                if not m_ad:
+                    continue
+                try:
+                    miktar_sayi = float(m_miktar.replace(",", ".")) if m_miktar else 0
+                except ValueError:
+                    miktar_sayi = 0
+
+                anahtar = (santiye_ad, m_ad, m_birim)
+                if anahtar not in malzeme_ozet:
+                    malzeme_ozet[anahtar] = {"toplam": 0, "sayi": 0, "tarihler": []}
+                malzeme_ozet[anahtar]["toplam"] += miktar_sayi
+                malzeme_ozet[anahtar]["sayi"] += 1
+                malzeme_ozet[anahtar]["tarihler"].append(r["tarih"])
+
+        sirali = sorted(malzeme_ozet.items(), key=lambda x: (x[0][0], x[0][1]))
+        for (santiye_ad, m_ad, m_birim), data in sirali:
+            tarihler = sorted(data["tarihler"])
+            toplam = data["toplam"]
+            toplam_goster = int(toplam) if toplam == int(toplam) else round(toplam, 2)
+            ws4.append([
+                santiye_ad, m_ad, toplam_goster, m_birim,
+                data["sayi"], tarihler[0] if tarihler else "",
+                tarihler[-1] if tarihler else ""
+            ])
+
+        for cell in ws4[1]:
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill("solid", fgColor="18324B")
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        for col, w in zip("ABCDEFG", [25, 30, 15, 12, 15, 14, 14]):
+            ws4.column_dimensions[col].width = w
+
         out = io.BytesIO()
         wb.save(out)
         out.seek(0)
@@ -820,6 +873,7 @@ def teshis():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
 
 
