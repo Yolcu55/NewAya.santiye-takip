@@ -19,42 +19,74 @@
         <textarea name="yapilan_is" required>{{ kayit.yapilan_is if kayit else '' }}</textarea></div>
     </div>
 
-    <!-- MALZEME -->
+    <!-- MALZEME SATIRLARI: Ad + Miktar + Birim -->
     <div style="margin-top: 20px;">
       <label>Malzemeler</label>
       <div id="malzeme-listesi">
         {% if kayit and kayit.malzemeler %}
           {% for satir in kayit.malzemeler.split('\n') %}
-          <div class="malzeme-satiri" style="display:flex; gap:8px; margin-bottom:8px;">
-            <input name="malzeme" value="{{ satir }}" style="flex:2;">
-            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>
+            {% set p = satir.split(' | ') %}
+            {% if p|length >= 3 %}
+          <div class="malzeme-satiri" style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
+            <input name="malzeme_ad" placeholder="Malzeme (Çimento)" value="{{ p[0] }}" style="flex:3; min-width:0;">
+            <input name="malzeme_miktar" placeholder="Miktar" value="{{ p[1] }}" style="flex:1; min-width:0;" inputmode="decimal">
+            <select name="malzeme_birim" style="flex:1; min-width:0;">
+              <option value="Torba" {% if p[2]=='Torba' %}selected{% endif %}>Torba</option>
+              <option value="Kg" {% if p[2]=='Kg' %}selected{% endif %}>Kg</option>
+              <option value="Ton" {% if p[2]=='Ton' %}selected{% endif %}>Ton</option>
+              <option value="m³" {% if p[2]=='m³' %}selected{% endif %}>m³</option>
+              <option value="m²" {% if p[2]=='m²' %}selected{% endif %}>m²</option>
+              <option value="m" {% if p[2]=='m' %}selected{% endif %}>m</option>
+              <option value="Adet" {% if p[2]=='Adet' %}selected{% endif %}>Adet</option>
+              <option value="Lt" {% if p[2]=='Lt' %}selected{% endif %}>Lt</option>
+              <option value="Koli" {% if p[2]=='Koli' %}selected{% endif %}>Koli</option>
+            </select>
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 10px;">✕</button>
           </div>
+            {% else %}
+          <div class="malzeme-satiri" style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
+            <input name="malzeme_ad" placeholder="Malzeme" value="{{ satir }}" style="flex:3; min-width:0;">
+            <input name="malzeme_miktar" placeholder="Miktar" style="flex:1; min-width:0;" inputmode="decimal">
+            <select name="malzeme_birim" style="flex:1; min-width:0;">
+              <option value="Torba">Torba</option><option value="Kg">Kg</option><option value="Ton">Ton</option>
+              <option value="m³">m³</option><option value="m²">m²</option><option value="m">m</option>
+              <option value="Adet">Adet</option><option value="Lt">Lt</option><option value="Koli">Koli</option>
+            </select>
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 10px;">✕</button>
+          </div>
+            {% endif %}
           {% endfor %}
         {% else %}
-          <div class="malzeme-satiri" style="display:flex; gap:8px; margin-bottom:8px;">
-            <input name="malzeme" placeholder="Örn: Çimento - 20 torba" style="flex:2;">
-            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>
+          <div class="malzeme-satiri" style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
+            <input name="malzeme_ad" placeholder="Malzeme (Çimento)" style="flex:3; min-width:0;">
+            <input name="malzeme_miktar" placeholder="Miktar" style="flex:1; min-width:0;" inputmode="decimal">
+            <select name="malzeme_birim" style="flex:1; min-width:0;">
+              <option value="Torba">Torba</option><option value="Kg">Kg</option><option value="Ton">Ton</option>
+              <option value="m³">m³</option><option value="m²">m²</option><option value="m">m</option>
+              <option value="Adet">Adet</option><option value="Lt">Lt</option><option value="Koli">Koli</option>
+            </select>
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 10px;">✕</button>
           </div>
         {% endif %}
       </div>
       <button type="button" onclick="malzemeEkle()" class="btn gray" style="margin-top:4px;">+ Malzeme Ekle</button>
     </div>
 
-    <!-- ÇALIŞAN -->
+    <!-- ÇALIŞANLAR -->
     <div style="margin-top: 20px;">
       <label>Çalışanlar</label>
       <div id="calisan-listesi">
         {% if kayit and kayit.calisanlar %}
           {% for satir in kayit.calisanlar.split('\n') %}
-          <div class="calisan-satiri" style="display:flex; gap:8px; margin-bottom:8px;">
-            <input name="calisan" value="{{ satir }}" style="flex:2;">
-            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>
+          <div class="calisan-satiri" style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
+            <input name="calisan" value="{{ satir }}" style="flex:3; min-width:0;">
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 10px;">✕</button>
           </div>
           {% endfor %}
         {% else %}
-          <div class="calisan-satiri" style="display:flex; gap:8px; margin-bottom:8px;">
-            <input name="calisan" placeholder="Örn: Ali Veli" style="flex:2;">
-            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>
+          <div class="calisan-satiri" style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
+            <input name="calisan" placeholder="Örn: Ali Veli" style="flex:3; min-width:0;">
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 10px;">✕</button>
           </div>
         {% endif %}
       </div>
@@ -72,19 +104,29 @@
     </div>
   </form>
 </div>
+
 <script>
 function malzemeEkle() {
   const div = document.createElement('div');
   div.className = 'malzeme-satiri';
-  div.style.cssText = 'display:flex; gap:8px; margin-bottom:8px;';
-  div.innerHTML = '<input name="malzeme" placeholder="Örn: Demir - 500 kg" style="flex:2;"><button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>';
+  div.style.cssText = 'display:flex; gap:6px; margin-bottom:8px; align-items:center;';
+  div.innerHTML = '<input name="malzeme_ad" placeholder="Malzeme" style="flex:3; min-width:0;">' +
+    '<input name="malzeme_miktar" placeholder="Miktar" style="flex:1; min-width:0;" inputmode="decimal">' +
+    '<select name="malzeme_birim" style="flex:1; min-width:0;">' +
+    '<option value="Torba">Torba</option><option value="Kg">Kg</option><option value="Ton">Ton</option>' +
+    '<option value="m³">m³</option><option value="m²">m²</option><option value="m">m</option>' +
+    '<option value="Adet">Adet</option><option value="Lt">Lt</option><option value="Koli">Koli</option>' +
+    '</select>' +
+    '<button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 10px;">✕</button>';
   document.getElementById('malzeme-listesi').appendChild(div);
 }
+
 function calisanEkle() {
   const div = document.createElement('div');
   div.className = 'calisan-satiri';
-  div.style.cssText = 'display:flex; gap:8px; margin-bottom:8px;';
-  div.innerHTML = '<input name="calisan" placeholder="Örn: Mehmet Demir" style="flex:2;"><button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>';
+  div.style.cssText = 'display:flex; gap:6px; margin-bottom:8px; align-items:center;';
+  div.innerHTML = '<input name="calisan" placeholder="Örn: Mehmet Demir" style="flex:3; min-width:0;">' +
+    '<button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 10px;">✕</button>';
   document.getElementById('calisan-listesi').appendChild(div);
 }
 </script>

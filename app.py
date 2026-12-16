@@ -146,13 +146,28 @@ def _kullanici_santiye_kontrol(santiye_id):
 
 
 def _form_verisi():
+    adlar = request.form.getlist("malzeme_ad")
+    miktarlar = request.form.getlist("malzeme_miktar")
+    birimler = request.form.getlist("malzeme_birim")
+    malzeme_satirlari = []
+    for i in range(len(adlar)):
+        ad = (adlar[i] or "").strip()
+        miktar = (miktarlar[i] if i < len(miktarlar) else "").strip()
+        birim = (birimler[i] if i < len(birimler) else "").strip()
+        if ad:
+            malzeme_satirlari.append(f"{ad} | {miktar} | {birim}")
+    malzemeler = "\n".join(malzeme_satirlari)
+
+    calisanlar_liste = request.form.getlist("calisan")
+    calisanlar = "\n".join([c.strip() for c in calisanlar_liste if c.strip()])
+
     return {
         "tarih": request.form.get("tarih", "").strip(),
         "santiye_id": request.form.get("santiye_id", "").strip(),
         "firma": request.form.get("firma", "").strip(),
         "yapilan_is": request.form.get("yapilan_is", "").strip(),
-        "malzemeler": request.form.get("malzemeler", "").strip(),
-        "calisanlar": request.form.get("calisanlar", "").strip(),
+        "malzemeler": malzemeler,
+        "calisanlar": calisanlar,
         "aciklama": request.form.get("aciklama", "").strip(),
     }
 
@@ -693,6 +708,7 @@ def teshis():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
 
 
