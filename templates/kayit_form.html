@@ -2,7 +2,7 @@
 {% block content %}
 <div class="card">
   <h2>{{ 'Kaydı Düzenle' if kayit else 'Yeni Günlük Kayıt' }}</h2>
-  <form method="post">
+  <form method="post" action="{{ url_for('duzenle', kayit_id=kayit.id) if kayit else url_for('yeni') }}">
     <div class="grid">
       <div><label>Tarih *</label>
         <input type="date" name="tarih" required value="{{ kayit.tarih if kayit else bugun }}"></div>
@@ -17,17 +17,75 @@
         <input name="firma" required value="{{ kayit.firma if kayit else '' }}"></div>
       <div><label>Yapılan İş *</label>
         <textarea name="yapilan_is" required>{{ kayit.yapilan_is if kayit else '' }}</textarea></div>
-      <div><label>Malzeme</label>
-        <textarea name="malzemeler">{{ kayit.malzemeler if kayit else '' }}</textarea></div>
-      <div><label>Çalışanlar</label>
-        <textarea name="calisanlar">{{ kayit.calisanlar if kayit else '' }}</textarea></div>
-      <div style="grid-column:1/-1"><label>Açıklama</label>
-        <textarea name="aciklama">{{ kayit.aciklama if kayit else '' }}</textarea></div>
     </div>
-    <div class="actions">
+
+    <!-- MALZEME -->
+    <div style="margin-top: 20px;">
+      <label>Malzemeler</label>
+      <div id="malzeme-listesi">
+        {% if kayit and kayit.malzemeler %}
+          {% for satir in kayit.malzemeler.split('\n') %}
+          <div class="malzeme-satiri" style="display:flex; gap:8px; margin-bottom:8px;">
+            <input name="malzeme" value="{{ satir }}" style="flex:2;">
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="malzeme-satiri" style="display:flex; gap:8px; margin-bottom:8px;">
+            <input name="malzeme" placeholder="Örn: Çimento - 20 torba" style="flex:2;">
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>
+          </div>
+        {% endif %}
+      </div>
+      <button type="button" onclick="malzemeEkle()" class="btn gray" style="margin-top:4px;">+ Malzeme Ekle</button>
+    </div>
+
+    <!-- ÇALIŞAN -->
+    <div style="margin-top: 20px;">
+      <label>Çalışanlar</label>
+      <div id="calisan-listesi">
+        {% if kayit and kayit.calisanlar %}
+          {% for satir in kayit.calisanlar.split('\n') %}
+          <div class="calisan-satiri" style="display:flex; gap:8px; margin-bottom:8px;">
+            <input name="calisan" value="{{ satir }}" style="flex:2;">
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="calisan-satiri" style="display:flex; gap:8px; margin-bottom:8px;">
+            <input name="calisan" placeholder="Örn: Ali Veli" style="flex:2;">
+            <button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>
+          </div>
+        {% endif %}
+      </div>
+      <button type="button" onclick="calisanEkle()" class="btn gray" style="margin-top:4px;">+ Çalışan Ekle</button>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <label>Ek Açıklama</label>
+      <textarea name="aciklama">{{ kayit.aciklama if kayit else '' }}</textarea>
+    </div>
+
+    <div class="actions" style="margin-top: 24px;">
       <button type="submit">Kaydet</button>
       <a class="btn gray" href="{{ url_for('index') }}">Vazgeç</a>
     </div>
   </form>
 </div>
+<script>
+function malzemeEkle() {
+  const div = document.createElement('div');
+  div.className = 'malzeme-satiri';
+  div.style.cssText = 'display:flex; gap:8px; margin-bottom:8px;';
+  div.innerHTML = '<input name="malzeme" placeholder="Örn: Demir - 500 kg" style="flex:2;"><button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>';
+  document.getElementById('malzeme-listesi').appendChild(div);
+}
+function calisanEkle() {
+  const div = document.createElement('div');
+  div.className = 'calisan-satiri';
+  div.style.cssText = 'display:flex; gap:8px; margin-bottom:8px;';
+  div.innerHTML = '<input name="calisan" placeholder="Örn: Mehmet Demir" style="flex:2;"><button type="button" onclick="this.parentElement.remove()" class="btn red" style="padding: 8px 12px;">✕</button>';
+  document.getElementById('calisan-listesi').appendChild(div);
+}
+</script>
 {% endblock %}
