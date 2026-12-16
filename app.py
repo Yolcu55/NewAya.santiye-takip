@@ -613,43 +613,83 @@ def rapor():
         ws.freeze_panes = "A2"
         ws.auto_filter.ref = ws.dimensions
 
-        # --- Sayfa 2: Firma Özeti ---
+                # --- Sayfa 2: Firma Özeti ---
         ws2 = wb.create_sheet("Firma Özeti")
-        ws2.append(["Firma", "Kayıt Sayısı", "Toplam Gün"])
+        ws2.append(["Firma", "Kayıt Sayısı", "Toplam Gün", "Çalışan Kişi", "Farklı Malzeme", "İlk Tarih", "Son Tarih"])
         firma_ozet = {}
         for r in rows:
             f = r["firma"]
             if f not in firma_ozet:
-                firma_ozet[f] = {"sayi": 0, "gunler": set()}
+                firma_ozet[f] = {
+                    "sayi": 0, "gunler": set(), "calisanlar": set(),
+                    "malzemeler": set(), "tarihler": []
+                }
             firma_ozet[f]["sayi"] += 1
             firma_ozet[f]["gunler"].add(r["tarih"])
+            firma_ozet[f]["tarihler"].append(r["tarih"])
+            if r["calisanlar"]:
+                for c in r["calisanlar"].split("\n"):
+                    if c.strip():
+                        firma_ozet[f]["calisanlar"].add(c.strip())
+            if r["malzemeler"]:
+                for satir in r["malzemeler"].split("\n"):
+                    if " | " in satir:
+                        m_ad = satir.split(" | ")[0].strip()
+                        if m_ad:
+                            firma_ozet[f]["malzemeler"].add(m_ad)
         for f, data in sorted(firma_ozet.items()):
-            ws2.append([f, data["sayi"], len(data["gunler"])])
+            tarihler = sorted(data["tarihler"])
+            ws2.append([
+                f, data["sayi"], len(data["gunler"]),
+                len(data["calisanlar"]), len(data["malzemeler"]),
+                tarihler[0] if tarihler else "", tarihler[-1] if tarihler else ""
+            ])
         for cell in ws2[1]:
             cell.font = Font(bold=True, color="FFFFFF")
             cell.fill = PatternFill("solid", fgColor="18324B")
-        ws2.column_dimensions["A"].width = 30
-        ws2.column_dimensions["B"].width = 15
-        ws2.column_dimensions["C"].width = 15
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        for col, w in zip("ABCDEFG", [30, 14, 14, 14, 16, 14, 14]):
+            ws2.column_dimensions[col].width = w
 
         # --- Sayfa 3: Şantiye Özeti ---
         ws3 = wb.create_sheet("Şantiye Özeti")
-        ws3.append(["Şantiye", "Kayıt Sayısı", "Toplam Gün"])
+        ws3.append(["Şantiye", "Kayıt Sayısı", "Toplam Gün", "Çalışan Kişi", "Farklı Firma", "Farklı Malzeme", "İlk Tarih", "Son Tarih"])
         santiye_ozet = {}
         for r in rows:
             s = r["santiye_ad"]
             if s not in santiye_ozet:
-                santiye_ozet[s] = {"sayi": 0, "gunler": set()}
+                santiye_ozet[s] = {
+                    "sayi": 0, "gunler": set(), "calisanlar": set(),
+                    "firmalar": set(), "malzemeler": set(), "tarihler": []
+                }
             santiye_ozet[s]["sayi"] += 1
             santiye_ozet[s]["gunler"].add(r["tarih"])
+            santiye_ozet[s]["tarihler"].append(r["tarih"])
+            santiye_ozet[s]["firmalar"].add(r["firma"])
+            if r["calisanlar"]:
+                for c in r["calisanlar"].split("\n"):
+                    if c.strip():
+                        santiye_ozet[s]["calisanlar"].add(c.strip())
+            if r["malzemeler"]:
+                for satir in r["malzemeler"].split("\n"):
+                    if " | " in satir:
+                        m_ad = satir.split(" | ")[0].strip()
+                        if m_ad:
+                            santiye_ozet[s]["malzemeler"].add(m_ad)
         for s, data in sorted(santiye_ozet.items()):
-            ws3.append([s, data["sayi"], len(data["gunler"])])
+            tarihler = sorted(data["tarihler"])
+            ws3.append([
+                s, data["sayi"], len(data["gunler"]),
+                len(data["calisanlar"]), len(data["firmalar"]),
+                len(data["malzemeler"]),
+                tarihler[0] if tarihler else "", tarihler[-1] if tarihler else ""
+            ])
         for cell in ws3[1]:
             cell.font = Font(bold=True, color="FFFFFF")
             cell.fill = PatternFill("solid", fgColor="18324B")
-        ws3.column_dimensions["A"].width = 30
-        ws3.column_dimensions["B"].width = 15
-        ws3.column_dimensions["C"].width = 15
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        for col, w in zip("ABCDEFGH", [30, 14, 14, 14, 14, 16, 14, 14]):
+            ws3.column_dimensions[col].width = w
 
         out = io.BytesIO()
         wb.save(out)
@@ -780,6 +820,7 @@ def teshis():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
     
+
 
 
 
