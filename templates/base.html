@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Şantiye Takip Sistemi</title>
+<title>Şantiye Takip v3</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>🏗️ Şantiye Takip <span style="font-size: 12px; background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">v2</span></h1>
+    <h1>🏗️ Şantiye Takip <span style="font-size: 11px; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 6px; margin-left: 4px;">v3</span></h1>
     
     {% if current_user.is_authenticated %}
     <nav>
@@ -36,5 +36,32 @@
   
   {% block content %}{% endblock %}
 </main>
+
+{% if current_user.is_authenticated %}
+<div class="bottom-nav">
+  <a href="{{ url_for('index') }}">
+    <span class="icon">🏠</span>
+    Genel Bakış
+  </a>
+  <a href="{{ url_for('yeni') }}">
+    <span class="icon">➕</span>
+    Yeni Kayıt
+  </a>
+  {% if current_user.is_yonetici %}
+  <a href="{{ url_for('santiye_list') }}">
+    <span class="icon">🏗️</span>
+    Şantiyeler
+  </a>
+  {% endif %}
+  <a href="{{ url_for('rapor') }}">
+    <span class="icon">📊</span>
+    Rapor
+  </a>
+  <a href="{{ url_for('profil') }}">
+    <span class="icon">👤</span>
+    Profil
+  </a>
+</div>
+{% endif %}
 </body>
 </html>

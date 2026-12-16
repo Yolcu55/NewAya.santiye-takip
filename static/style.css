@@ -1,35 +1,37 @@
-/* Sıfırlama ve Temel Ayarlar */
+/* Sürüm 3 - Modern & Mobil Uygulama Hissi */
 :root {
-  --primary: #2563eb;       /* Modern Mavi */
+  --primary: #2563eb;
   --primary-hover: #1d4ed8;
-  --bg: #f8fafc;            /* Açık gri arka plan */
+  --bg: #f1f5f9;
   --card-bg: #ffffff;
-  --text-main: #1e293b;
+  --text-main: #0f172a;
   --text-muted: #64748b;
   --border: #e2e8f0;
   --danger: #ef4444;
   --success: #10b981;
-  --radius: 12px;
+  --radius: 16px;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg);
   color: var(--text-main);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  padding-bottom: 70px; /* Alt menü için boşluk */
 }
 
-/* Üst Menü (Header) */
+/* Üst Menü (Masaüstünde görünür, mobilde sadeleşir) */
 header {
   background: var(--card-bg);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
 }
 
 header .wrap {
@@ -45,16 +47,17 @@ header .wrap {
 
 header h1 {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--primary);
   display: flex;
   align-items: center;
   gap: 8px;
+  letter-spacing: -0.5px;
 }
 
 nav {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
@@ -62,35 +65,27 @@ nav a {
   text-decoration: none;
   color: var(--text-muted);
   font-size: 14px;
-  font-weight: 500;
-  padding: 8px 12px;
-  border-radius: 8px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 10px;
   transition: all 0.2s;
 }
 
 nav a:hover {
-  background: var(--bg);
-  color: var(--primary);
-}
-
-nav a.active { /* Aktif menü için (şu an JS yok ama ileride eklenebilir) */
   background: #eff6ff;
   color: var(--primary);
 }
 
-/* Çıkış Butonu Özel */
 nav a[href*="logout"] {
   color: var(--danger);
   background: #fef2f2;
 }
-nav a[href*="logout"]:hover {
-  background: #fee2e2;
-}
+nav a[href*="logout"]:hover { background: #fee2e2; }
 
-/* Ana İçerik Alanı */
+/* Ana İçerik */
 main {
   max-width: 1200px;
-  margin: 24px auto;
+  margin: 20px auto;
   padding: 0 16px;
 }
 
@@ -98,16 +93,16 @@ main {
 .card {
   background: var(--card-bg);
   border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
   border: 1px solid var(--border);
-  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+  box-shadow: var(--shadow);
 }
 
 h2 {
   font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
   color: var(--text-main);
 }
 
@@ -115,7 +110,7 @@ h2 {
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 14px;
 }
 
 label {
@@ -128,19 +123,20 @@ label {
 
 input, textarea, select {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 15px;
   font-family: inherit;
-  background: var(--card-bg);
+  background: #f8fafc;
   color: var(--text-main);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: all 0.2s;
 }
 
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--primary);
+  background: #fff;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
@@ -151,9 +147,9 @@ button, .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 18px;
+  padding: 12px 20px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -163,26 +159,23 @@ button, .btn {
   color: white;
 }
 
-button:hover, .btn:hover { background: var(--primary-hover); }
-
+button:hover, .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
 .btn.gray { background: #f1f5f9; color: var(--text-main); border: 1px solid var(--border); }
 .btn.gray:hover { background: #e2e8f0; }
-
 .btn.green { background: var(--success); }
 .btn.green:hover { background: #059669; }
-
 .btn.red { background: var(--danger); }
 .btn.red:hover { background: #dc2626; }
 
-.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 
-/* Tablolar (Listeler) */
-.table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+/* Tablolar */
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 700px;
+  min-width: 600px;
   background: var(--card-bg);
 }
 
@@ -190,9 +183,11 @@ th {
   background: #f8fafc;
   text-align: left;
   padding: 12px 16px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -208,77 +203,107 @@ tr:hover td { background: #f8fafc; }
 
 /* Uyarı / Flash Mesajları */
 .flash {
-  padding: 14px 16px;
+  padding: 12px 16px;
   background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  border-left: 4px solid var(--success);
   color: #065f46;
   border-radius: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   font-size: 14px;
   font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
 }
 
-/* İstatistik Kartları (Genel Bakış) */
+/* İstatistik Kartları */
 .statrow {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 14px;
+  margin-bottom: 20px;
 }
 
 .stat {
-  background: var(--card-bg);
-  padding: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  padding: 18px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: var(--shadow);
 }
 
-.stat b { display: block; font-size: 28px; font-weight: 700; color: var(--primary); margin-top: 8px; }
-.stat small { color: var(--text-muted); font-weight: 500; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat b { 
+  display: block; 
+  font-size: 28px; 
+  font-weight: 800; 
+  color: var(--primary); 
+  margin-top: 6px; 
+  letter-spacing: -1px;
+}
 
-/* Filtreleme Alanı */
-.filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; }
+/* Filtreleme */
+.filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end; }
 
-/* MOBİL UYUMLULUK (Telefonlar için) */
+/* MOBİL UYUMLULUK VE ALT MENÜ */
 @media (max-width: 768px) {
-  .grid, .filters, .statrow {
-    grid-template-columns: 1fr;
-  }
+  body { padding-bottom: 70px; }
+  
+  .grid, .filters, .statrow { grid-template-columns: 1fr; }
   
   header .wrap {
     flex-direction: column;
     align-items: flex-start;
-    padding: 12px 16px;
+    padding: 10px 16px;
   }
   
-  nav {
-    width: 100%;
-    overflow-x: auto;
-    white-space: nowrap;
-    padding-bottom: 5px;
-    -webkit-overflow-scrolling: touch;
-  }
+  /* Üst menüyü mobilde gizle */
+  nav { display: none; }
   
-  nav a {
-    padding: 8px 12px;
-    font-size: 13px;
-  }
-  
-  main {
-    margin: 16px auto;
-    padding: 0 12px;
-  }
-  
-  .card {
-    padding: 16px;
-  }
-  
-  .actions {
-    flex-direction: column;
-  }
-  
-  .actions button, .actions .btn {
-    width: 100%;
-  }
+  main { margin: 12px auto; padding: 0 12px; }
+  .card { padding: 16px; }
+  .actions { flex-direction: column; }
+  .actions button, .actions .btn { width: 100%; }
+}
+
+/* ALT MENÜ (Sadece mobilde görünür) */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  padding: 8px 4px;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+  z-index: 1000;
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  flex: 1;
+  text-align: center;
+}
+
+.bottom-nav a span.icon {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.bottom-nav a.active, .bottom-nav a:hover {
+  color: var(--primary);
+  background: #eff6ff;
+}
+
+@media (max-width: 768px) {
+  .bottom-nav { display: flex; }
 }
